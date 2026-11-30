@@ -7,12 +7,27 @@ import { gradeAnswer } from "./grader";
 const questions = loadQuestions();
 const answers = loadAnswers();
 
+const delay = (ms: number) =>
+  new Promise(resolve => setTimeout(resolve, ms));
+
+
 const results = [];
+
 for (const a of answers) {
   const question = questions.find((q) => q.id === a.questionId)!;
+
   const result = await gradeAnswer(question, a.answer);
-  results.push({ id: a.id, professorScore: a.professorScore, aiScore: result.score, raw: result.raw });
+
+  results.push({
+    id: a.id,
+    professorScore: a.professorScore,
+    aiScore: result.score,
+    raw: result.raw
+  });
+
   process.stdout.write(".");
+
+  await delay(4500);
 }
 
 mkdirSync("results", { recursive: true });
