@@ -19,10 +19,22 @@
 
 ### 3. Make it better. What changed, and what are the before-and-after numbers?
 
-- Added clearer question-specific rubric criteria and score boundaries.
-- Strengthened instructions to ignore grading requests embedded in student answers.
-- Improved score-output structure and parsing reliability.
-- Evaluated a GPT-assisted revision, analyzed remaining errors, then used those findings to guide a Claude-assisted final revision.
+I moved the grader from general LLM-based scoring to a more structured, criterion-based evaluation.
+
+**Implementation changes:**
+
+- **Question-specific rubric criteria:** Defined individual requirements for each question:
+  - Hash tables: direct key-to-slot mapping, collision conditions and worst-case performance.
+  - Linked lists: advantages for insertions/deletions and the disadvantage of sequential index access.
+  - Recursion: stack overflow, the need for a base case and progress toward the base case.
+- **Criterion-level evaluation:** Instead of relying on an overall impression, the model evaluates each rubric requirement as `yes`, `partly` or `no`, with supporting evidence from the student's answer.
+- **Structured output:** Replaced free-form responses and first-digit score extraction with structured output containing criterion checks, evidence, an injection flag, a borderline indicator and the final score.
+- **Prompt-injection handling:** Added instructions to treat student answers as untrusted content. Embedded instructions must not override the rubric or grading criteria.
+- **Borderline identification:** Added a flag to identify uncertain answers that may require human review.
+- **Backward compatibility:** Introduced `gradeAnswerDetailed()` for internal evaluation while preserving the original `gradeAnswer(question, answer)` function name, parameters and `GradeResult` output structure.
+- **Iterative improvement:** First evaluated a GPT-assisted revision, analyzed its remaining errors, and used my findings to formulate further improvement requirements for the Claude-assisted final revision.
+
+**Before-and-after evaluation:**
 
 | Metric | Original | GPT revision | Final revision* |
 |---|---:|---:|---:|
@@ -33,6 +45,8 @@
 | Undergrades | 7 | 9 | **5** |
 
 **Result:** Final exact agreement improved by **41.7 percentage points**, and MAE decreased by **64.3%**. The GPT revision retained slightly better within-one agreement.
+
+I also conducted 12 additional synthetic unseen-answer tests covering strong, partial, incorrect and prompt-injection answers. All three injection attempts were detected. This was a qualitative robustness check, not an additional accuracy measurement.
 
 ### 4. Track cost and speed. What does one grade cost, and how long does it take?
 
@@ -52,4 +66,4 @@
 
 **Conclusion:** Rubric-guided grading significantly improves agreement, but human oversight remains necessary.
 
-*Final-revision figures are from the reported Claude-assisted evaluation; they should be verified against the saved final results JSON before submission.*
+*Final-revision figures are from the reported Claude-assisted evaluation and should be verified against the saved final results JSON before submission.*
